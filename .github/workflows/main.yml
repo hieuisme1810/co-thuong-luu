@@ -13,12 +13,15 @@ jobs:
       - name: Unzip & Build CoThuongLuu.ipa
         run: |
           unzip -o co_thuong_luu_ios_ipa_kit.zip
+          sed -i '' 's/"Cờ Thượng Lưu"/"Co Thuong Luu"/g' capacitor.config.json
           npm install
           npx cap add ios
           npx @capacitor/assets generate --ios --iconBackgroundColor '#ffffff' || true
           npx cap sync ios
           PLIST="ios/App/App/Info.plist"
-          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Cờ Thượng Lưu cần quyền Micro để đàm thoại Online.'" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Co Thuong Luu'" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Co Thuong Luu'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName 'Co Thuong Luu'" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleName string 'Co Thuong Luu'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Co Thuong Luu can quyen Micro de dam thoai Online.'" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Add :UIStatusBarHidden bool true" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$PLIST" || true
           cd ios/App
