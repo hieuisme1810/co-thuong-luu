@@ -1,0 +1,36 @@
+name: Build CoThuongLuu.ipa
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unzip & Build CoThuongLuu.ipa
+        run: |
+          unzip -o co_thuong_luu_ios_ipa_kit.zip
+          npm install
+          npx cap add ios
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#ffffff'
+          npx cap sync ios
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Cờ Thượng Lưu cần quyền Micro để đàm thoại Online.'" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :UIStatusBarHidden bool true" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$PLIST" || true
+          cd ios/App
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" BUILD_DIR=build build
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" BUILD_DIR=build build
+          fi
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/App.app Payload/App.app
+          zip -r ../../CoThuongLuu.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoThuongLuu-iOS-IPA
+          path: CoThuongLuu.ipa
